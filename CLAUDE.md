@@ -26,6 +26,8 @@ Lör L
 Sön R
 ```
 
+obs: min fru avskyr kaviar på tub, ha inte med till lunch eller middag
+
 ### Outputstil inköpslista:
 
 Sortera enligt hur willys är upplagt, dvs.
@@ -37,5 +39,39 @@ Tomater
 ...
 ```
 
-Spara till e.g. 2026-v28/meny_och_inkopslista.md
-där v28 står för v28 (kolla dagens vecka).
+Spara meny och inköpslista som två separata filer, e.g.
+2026-v28/meny.md (meny + recept) och 2026-v28/inkopslista.md,
+där v28 står för v28 (kolla dagens vecka). Lunch i 2026-v28/lunch_meny.md
+(lunchvarorna står med i den gemensamma inkopslista.md).
+
+### Inköpslistan till Google Keep
+
+Lägg inköpslistan som ett nytt Keep-kort (rasmus.ansin@gmail.com) med kryssrutor ("show tick
+boxes"), med `### Fisk`-rubrikerna kvar och bara varorna:
+
+```bash
+uv run scripts/keep_lista.py 2026-vNN/inkopslista.md --dry-run   # kolla raderna först
+uv run scripts/keep_lista.py 2026-vNN/inkopslista.md             # skapa kortet
+```
+
+- Det officiella Keep-API:t är bara för Workspace-domäner, inte gmail. Skriptet använder
+  därför det inofficiella `gkeepapi` (samma API som Android-appen). Ett list-kort i Keep ÄR ett
+  kort med kryssrutor, så rubrikerna blir också egna (okryssade) rader.
+- **Inloggningen görs en gång** och sparas som master token i systemets keyring
+  (`google-keep-token`). Får du "Ingen master token" eller ett auth-fel: kör
+  `uv run scripts/keep_lista.py login` i en egen tmux-ruta (prompten är interaktiv och token ska
+  inte hamna i konversationen). Användaren öppnar https://accounts.google.com/EmbeddedSetup,
+  loggar in, klickar "I agree" och kopierar cookien `oauth_token`
+  (DevTools → Application → Cookies). **Sidan snurrar för evigt efter "I agree" – det är
+  meningen, cookien är redan satt.** Säg det till användaren i förväg; annars tror hen att det
+  hängt sig. Cookien gäller bara några minuter.
+  Enklast (det som fungerade första gången): användaren klistrar cookien i chatten, och du kör
+  direkt `printf '%s' '<cookien>' | uv run scripts/keep_lista.py login`. Skriptet läser stdin när
+  det inte är en terminal. Cookien förbrukas vid bytet, så kopian i chatten blir värdelös.
+  Skriv aldrig ut master token.
+- **Vad som blir en Keep-rad:** allt på varuraden före första ` – `, utan fetstil och parenteser.
+  Skriv alltså det som behövs i butiken *före* tankstrecket (t.ex.
+  `Mango, 2 st: 1 mogen + 1 hård – …`), och pris och användning efter. Kursiva rader (`*…*`) och
+  radbrytningar (rader som börjar med gemen) hoppar skriptet över, liksom avsnitt utan varor.
+- Skriptet vägrar skapa ett andra kort med samma titel (`--force` för att göra det ändå). Det
+  läser tillbaka kortet från servern efteråt för att bekräfta att det kom fram.
