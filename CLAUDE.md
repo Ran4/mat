@@ -7,6 +7,11 @@ tar bort från inköpslistan det jag har hemma när du är klar:
 Kolla willys.se för att hitta saker på extrapris. Vi har willys plus.
 Du kan använda willys-skillen för att hämta extrapriserna.
 
+**Köp Eldorado endast som sista utväg.** Välj ett annat märke på inköpslistan och i
+Willys-varukorgen även om Eldorado är billigare eller på kampanj. Välj Eldorado först när
+du har kontrollerat att butiken saknar en motsvarande vara av annat märke, även i annan
+förpackningsstorlek.
+
 Godkända maträtter i @matrattor.txt men du får hitta annat, bara det är pescetariskt (el. dyrt kött)
 och rätt enkelt att göra.
 
@@ -75,3 +80,12 @@ uv run scripts/keep_lista.py 2026-vNN/inkopslista.md             # skapa kortet
   radbrytningar (rader som börjar med gemen) hoppar skriptet över, liksom avsnitt utan varor.
 - Skriptet vägrar skapa ett andra kort med samma titel (`--force` för att göra det ändå). Det
   läser tillbaka kortet från servern efteråt för att bekräfta att det kom fram.
+- **Nya kort ska ALLTID hamna högst upp i Keep** – även kort som inte skapas med
+  `keep_lista.py` (t.ex. textkort med recept). Keep sorterar efter kortets dolda `sort`-värde
+  (högst överst), inte efter när det skapades, och gkeepapi ger nya kort ett slumpvärde som
+  ofta ligger under de befintliga. Kortet hamnar då långt ner och användaren hittar det inte.
+  Sätt därför `note.sort = max(n.sort for n in keep.all() if not n.trashed) + 1` innan
+  `keep.sync()`, och kontrollera vid tillbakaläsningen att kortet har högst `sort`.
+  `keep_lista.py` gör redan detta.
+- Keep-token ligger i systemets keyring (D-Bus), som sandboxen stänger ute: skriptet
+  måste köras utanför sandboxen, annars blir det `NoKeyringError`.

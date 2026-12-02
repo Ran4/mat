@@ -104,7 +104,11 @@ def create(path: Path, email: str, dry_run: bool, force: bool) -> None:
     if existing and not force:
         sys.exit(f"Det finns redan ett kort som heter '{title}'. Kör med --force för att skapa ett till.")
 
+    # Keep visar korten efter `sort` (högst överst), inte efter datum. gkeepapi ger nya kort ett
+    # slumpvärde (1e9–1e10) som ofta hamnar under de befintliga – lägg det över alla andra.
+    top_sort = max((n.sort for n in keep.all() if not n.trashed), default=0)
     note = keep.createList(title, [(l, False) for l in lines])
+    note.sort = top_sort + 1
     keep.sync()
 
     # Läs tillbaka från servern i en ny session – en lyckad sync() är inte bevis nog.
@@ -113,6 +117,8 @@ def create(path: Path, email: str, dry_run: bool, force: bool) -> None:
     remote = check.get(note.id)
     if remote is None or len(remote.items) != len(lines):
         sys.exit(f"Kortet syns inte (eller är ofullständigt) på servern: {note.id}")
+    if remote.sort < max(n.sort for n in check.all() if not n.trashed):
+        sys.exit(f"Kortet skapades men ligger inte överst i Keep (sort {remote.sort}): {note.id}")
     print(f"\nSkapat i Google Keep: '{title}', {len(remote.items)} rader med kryssrutor (id {note.id}).")
 
 
