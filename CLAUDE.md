@@ -49,7 +49,12 @@ Spara meny och inköpslista som två separata filer, e.g.
 där v28 står för v28 (kolla dagens vecka). Lunch i 2026-v28/lunch_meny.md
 (lunchvarorna står med i den gemensamma inkopslista.md).
 
-### Inköpslistan till Google Keep
+### Matkort i Google Keep
+
+**Dela varje nytt matkort med Liselott när kortet skapas.** Lägg till
+`liselott.ekemar@gmail.com` som medarbetare på kortet. Det gäller bland annat
+veckomenyer, lunchmenyer, recept och inköpslistor, oavsett om kortet skapas med
+skriptet eller direkt i Keep.
 
 Lägg inköpslistan som ett nytt Keep-kort (rasmus.ansin@gmail.com) med kryssrutor ("show tick
 boxes"), med `### Fisk`-rubrikerna kvar och bara varorna:
