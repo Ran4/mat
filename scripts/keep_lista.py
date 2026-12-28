@@ -22,6 +22,7 @@ from pathlib import Path
 import keyring
 
 EMAIL = "rasmus.ansin@gmail.com"
+SHARE_WITH = "liselott.ekemar@gmail.com"  # varje nytt matkort delas, se CLAUDE.md
 TOKEN_SERVICE = "google-keep-token"
 DEVICE_SERVICE = "google-keep-device"
 
@@ -109,6 +110,7 @@ def create(path: Path, email: str, dry_run: bool, force: bool) -> None:
     top_sort = max((n.sort for n in keep.all() if not n.trashed), default=0)
     note = keep.createList(title, [(l, False) for l in lines])
     note.sort = top_sort + 1
+    note.collaborators.add(SHARE_WITH)
     keep.sync()
 
     # Läs tillbaka från servern i en ny session – en lyckad sync() är inte bevis nog.
@@ -119,6 +121,8 @@ def create(path: Path, email: str, dry_run: bool, force: bool) -> None:
         sys.exit(f"Kortet syns inte (eller är ofullständigt) på servern: {note.id}")
     if remote.sort < max(n.sort for n in check.all() if not n.trashed):
         sys.exit(f"Kortet skapades men ligger inte överst i Keep (sort {remote.sort}): {note.id}")
+    if SHARE_WITH not in remote.collaborators.all():
+        sys.exit(f"Kortet skapades men är inte delat med {SHARE_WITH}: {note.id}")
     print(f"\nSkapat i Google Keep: '{title}', {len(remote.items)} rader med kryssrutor (id {note.id}).")
 
 
